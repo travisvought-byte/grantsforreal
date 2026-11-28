@@ -45,3 +45,18 @@ Anything drawn from practitioner judgment instead of a rule or dataset is tagged
 2. At the registrar's DNS, add the GitHub Pages records listed below.
 3. In this repository's Settings > Pages, confirm the custom domain reads grantsforreal.org and tick Enforce HTTPS once the certificate is issued.
 4. Replace the pages under travisvought.com/grants/ with redirects to the matching page here, and point the travisvought.com hub card at https://grantsforreal.org/.
+
+### DNS records (from GitHub's custom-domain docs, read November 28, 2026)
+| Type | Name | Value |
+|---|---|---|
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| AAAA | @ | 2606:50c0:8000::153 |
+| AAAA | @ | 2606:50c0:8001::153 |
+| AAAA | @ | 2606:50c0:8002::153 |
+| AAAA | @ | 2606:50c0:8003::153 |
+| CNAME | www | travisvought-byte.github.io |
+
+GitHub recommends verifying the domain under your GitHub account's Settings > Pages before or right after pointing it, which blocks anyone else's repository from claiming it.
