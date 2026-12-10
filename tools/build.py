@@ -6,11 +6,15 @@ Edit the page text here, then run from the repo root:
 Every link between pages is relative, so the site works on any domain;
 only BASE (canonical and share links) and the visit counter name the domain.
 """
-import os, html
+import os, html, json
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BASE = "https://grantsforreal.org/"
 CHECKED = "November 27, 2026"
+# IndexNow key: the build writes <key>.txt at the site root; .github/workflows/indexnow.yml uses the same key.
+INDEXNOW_KEY = "aeefe943e4e3fb343870a63eb7a786f5"
+# Google Search Console verification file (same Google account as travisvought.com).
+GOOGLE_VERIFY = "googleae90b5079bda9bbc.html"
 
 def ico(name, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -73,6 +77,20 @@ def page(slug, title, desc, h1, body, script=""):
     sis = "".join(f'<li><a href="{u}">{ico(i)}{t}</a></li>' for u, i, t in SISTERS)
     url = BASE + ("" if slug == "index.html" else slug)
     full = f"{title} | Grants for Real" if slug != "index.html" else title
+    site = {"@type": "WebSite", "@id": BASE + "#site", "name": "Grants for Real", "url": BASE}
+    crumbs = [("Grants for Real", BASE)] + ([] if slug == "index.html" else [(title, url)])
+    webpage = {"@type": "WebPage", "@id": url + "#page", "name": full, "url": url, "description": desc,
+               "inLanguage": "en", "isPartOf": {"@id": BASE + "#site"},
+               "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                   {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(crumbs, 1)]}}
+    if slug == "index.html":
+        # Only what the page itself says: the footer names the maker and his town.
+        site.update({"description": desc, "inLanguage": "en",
+                     "publisher": {"@type": "Person", "name": "Travis Vought", "url": "https://travisvought.com/",
+                                   "address": {"@type": "PostalAddress", "addressLocality": "Marengo",
+                                               "addressRegion": "OH", "addressCountry": "US"}}})
+    ld = json.dumps({"@context": "https://schema.org", "@graph": [site, webpage]},
+                    ensure_ascii=False).replace("</", "<\\/")
     out = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -92,6 +110,7 @@ def page(slug, title, desc, h1, body, script=""):
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="https://travisvought.com/favicon.ico" sizes="any">
 <link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{ld}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -542,4 +561,8 @@ page("sources.html", "Sources, method and gaps",
 <li>A list of Ohio community foundations by county.</li>
 </ul>
 """)
+with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w") as f:
+    f.write(INDEXNOW_KEY)
+with open(os.path.join(ROOT, GOOGLE_VERIFY), "w") as f:
+    f.write("google-site-verification: " + GOOGLE_VERIFY)
 print("built", len(NAV), "pages into", os.path.abspath(ROOT))
